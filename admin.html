@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-i18n-title="adm.title">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin — JobLevel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stats .card{padding:16px}.stats b{display:block;font-size:26px}
+.tablewrap{overflow-x:auto}table.src{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
+.src th,.src td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8eaf6;vertical-align:top}
+.src .note{display:block;max-width:330px}.src .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.cc{display:flex;flex-wrap:wrap;gap:8px}.cc button{border:1px solid #e0e3f5;background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a class="brand" href="dashboard.html"><span class="mark">J</span>JobLevel</a>
+<div class="who"><div class="lang-switch"></div><a href="dashboard.html" data-i18n="adm.back">← Dashboard</a></div>
+</div></header>
+<main>
+<h1 data-i18n="adm.title">Admin: job sources</h1>
+<p class="msg" id="gate"></p>
+<div id="app" hidden>
+<div class="stats" id="stats"></div>
+<section class="card block">
+  <h2 data-i18n="adm.addTitle">Add a job site</h2>
+  <form id="addForm" novalidate>
+    <div class="tools">
+      <div><label for="nUrl" data-i18n="adm.url">Website</label><input id="nUrl" maxlength="200" placeholder="example.com"></div>
+      <div><label for="nName" data-i18n="adm.name">Name</label><input id="nName" maxlength="100"></div>
+      <div><label for="nCountries" data-i18n="adm.countries">Country codes</label><input id="nCountries" maxlength="200" placeholder="PL"></div>
+    </div>
+    <button class="button sm" type="submit" data-i18n="adm.add">Check and add</button>
+  </form>
+</section>
+<section class="card block">
+  <h2 data-i18n="adm.sources">Sources</h2>
+  <div class="tools">
+    <input id="q" type="search" data-i18n-placeholder="adm.search">
+    <select id="fCountry"></select>
+    <select id="fStatus"></select>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <p class="note" id="shown"></p>
+  <div class="tablewrap"><table class="src"><thead><tr>
+    <th data-i18n="adm.colSite">Site</th><th data-i18n="adm.colStatus">Status</th><th data-i18n="adm.colFeed">API/RSS</th>
+    <th data-i18n="adm.colSync">Last sync</th><th data-i18n="adm.colJobs">Jobs</th><th data-i18n="adm.colAct">Actions</th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section class="card block"><h2 data-i18n="adm.byCountry">Jobs by country</h2><div class="cc" id="byCountry"></div></section>
+<section class="card block"><h2 data-i18n="adm.runs">Latest syncs</h2><div id="runs"></div></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-jobs.js"></script>
+<script src="i18n-auto.js"></script>
+<script src="i18n-sources.js"></script>
+<script src="auth.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

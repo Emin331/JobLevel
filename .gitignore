@@ -1,0 +1,12 @@
+.env
+node_modules/
+
+# Bulud quraşdırmasının sirləri
+supabase/cloud-cron.READY.sql
+supabase/.cron-secret
+
+# Lokal fayllar
+.env.*
+!.env.example
+supabase/.temp/
+supabase/functions/prepare-application/

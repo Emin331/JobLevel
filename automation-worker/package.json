@@ -1,0 +1,21 @@
+{
+  "name": "joblevel-automation-worker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "start": "node --env-file=.env worker.js",
+    "loop": "node --env-file=.env worker.js --loop",
+    "test": "node --test ../tests/"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0",
+    "nodemailer": "^6.9.16",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "playwright": "^1.51.0"
+  }
+}

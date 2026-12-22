@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-i18n-title="reset.pageTitle">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set a new password — JobLevel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="joblevel.html"><span class="mark">J</span>JobLevel</a><div class="lang-switch"></div></div></header>
+<div class="center">
+<div class="box">
+  <h1 data-i18n="reset.title">Set a new password</h1>
+  <p data-i18n="reset.desc">Choose a new password for your account.</p>
+  <form id="form" novalidate>
+    <label for="pw1" data-i18n="reset.pw1">New password</label><input id="pw1" type="password" autocomplete="new-password" data-i18n-placeholder="auth.pwPh">
+    <label for="pw2" data-i18n="reset.pw2">Repeat new password</label><input id="pw2" type="password" autocomplete="new-password" data-i18n-placeholder="reset.pw2Ph">
+    <button class="button" id="submit" type="submit" data-i18n="reset.btn">Save new password →</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="auth.js"></script>
+<script>
+const t = I18N.t;
+const form = document.getElementById('form');
+const msg = document.getElementById('msg');
+const submit = document.getElementById('submit');
+let lastMsg = null;
+const setMsg = (fn, k) => { lastMsg = { fn, k }; msg.textContent = fn(); msg.className = 'msg ' + (k || ''); };
+document.addEventListener('langchange', () => { if (lastMsg) msg.textContent = lastMsg.fn(); });
+
+if (!BL.ready) {
+  setMsg(() => BL.notReadyMessage(), 'error');
+  form.hidden = true;
+} else {
+  // Emaildeki link acilanda Supabase sessiyani URL-den ozu qurur
+  setTimeout(async () => {
+    const { data } = await BL.client.auth.getSession();
+    if (!data.session) {
+      form.hidden = true;
+      setMsg(() => t('reset.invalid'), 'error');
+    }
+  }, 800);
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const p1 = document.getElementById('pw1').value, p2 = document.getElementById('pw2').value;
+  if (p1.length < 8) return setMsg(() => t('msg.shortPw'), 'error');
+  if (p1 !== p2) return setMsg(() => t('reset.mismatch'), 'error');
+  submit.disabled = true;
+  try {
+    const { error } = await BL.client.auth.updateUser({ password: p1 });
+    if (error) throw error;
+    setMsg(() => t('reset.done'), 'ok');
+    setTimeout(() => location.replace('dashboard.html'), 1500);
+  } catch (err) {
+    setMsg(() => BL.friendlyError(err), 'error');
+    submit.disabled = false;
+  }
+});
+</script>
+</body></html>

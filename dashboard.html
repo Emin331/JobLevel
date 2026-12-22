@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-i18n-title="dash.title">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — JobLevel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="nav">
+<a class="brand" href="joblevel.html"><span class="mark">J</span>JobLevel</a>
+<nav class="menu" data-i18n-aria="nav.menu" aria-label="Menu"><a href="#jobsCard" data-i18n="nav.jobs">Jobs</a><a href="#prefsCard" data-i18n="nav.search">Search</a><a href="#cvCard" data-i18n="nav.cv">CV</a><a href="#autoCard" data-i18n="nav.auto">Auto-apply</a><a href="#historyCard" data-i18n="nav.history">History</a></nav>
+<div class="who"><div class="lang-switch"></div><span class="email" id="navEmail"></span><button class="linkbtn" id="logout" hidden data-i18n="dash.logout">Log out</button></div>
+</div></header>
+
+<main>
+<div class="loading" id="loading" data-i18n="dash.loading">Loading your account…</div>
+<p class="msg error" id="error" style="text-align:center"></p>
+
+<div id="app" hidden>
+<h1 data-i18n="dash.welcome">Welcome back 👋</h1>
+<p class="sub" data-i18n="dash.sub">Here's an overview of your JobLevel account.</p>
+<div class="grid">
+  <section class="card">
+    <h2 data-i18n="dash.account">Account</h2>
+    <div class="row"><span data-i18n="dash.email">Email</span><span id="email"></span></div>
+    <div class="row"><span data-i18n="dash.since">Member since</span><span id="since"></span></div>
+    <div class="row"><span data-i18n="dash.confirmed">Email confirmed</span><span id="confirmed"></span></div>
+  </section>
+  <section class="card">
+    <h2 data-i18n="dash.subscription">Subscription</h2>
+    <div class="row"><span data-i18n="dash.status">Status</span><span><span class="pill" id="status"></span></span></div>
+    <div class="row"><span data-i18n="dash.plan">Plan</span><span id="plan"></span></div>
+    <div class="row"><span data-i18n="dash.trialEnds">Trial ends</span><span id="trial"></span></div>
+  </section>
+  <section class="card cta" id="cta" style="grid-column:1/-1">
+    <h2 data-i18n="dash.ctaTitle">Start your 3-day free trial</h2>
+    <p data-i18n="dash.ctaText"></p>
+    <button class="button" id="startTrial" disabled data-i18n="plan.cta">Start free for 3 days →</button>
+    <div class="note" data-i18n="dash.ctaNote"></div>
+  </section>
+</div>
+
+<div class="stats">
+  <div class="stat"><b id="statFound">0</b><span data-i18n="jobs.statFound">Jobs found</span></div>
+  <div class="stat"><b id="statReady">0</b><span data-i18n="jobs.statReady">Ready to send</span></div>
+  <div class="stat"><b id="statApplied">0</b><span data-i18n="jobs.statApplied">Applied</span></div>
+  <div class="stat"><b id="statInterview">0</b><span data-i18n="jobs.statInterview">Interviews</span></div>
+</div>
+
+<section class="card block" id="cvCard">
+  <div class="bar">
+    <h2 data-i18n="cv.title">Your CV (original PDF)</h2>
+    <div class="bar-btns">
+      <button class="button sm ghost" id="cvView" type="button" hidden data-i18n="cv.view">Open PDF</button>
+      <label class="button sm file"><input type="file" id="cvFile" accept="application/pdf,.pdf"><span id="cvUploadLabel">Upload PDF</span></label>
+    </div>
+  </div>
+  <p class="hint" data-i18n="cv.hint"></p>
+  <div class="cvstate" id="cvState"></div>
+  <p class="msg" id="cvMsg"></p>
+  <details class="cvtext">
+    <summary data-i18n="cv.textTitle">Text read from your CV (used for matching)</summary>
+    <textarea id="pCv" rows="8" data-i18n-placeholder="jobs.cvPh"></textarea>
+    <div class="cvbar"><button class="button sm ghost" id="saveCvText" type="button" data-i18n="jobs.save">Save</button><span class="note" id="cvInfo"></span></div>
+  </details>
+</section>
+
+<section class="card block" id="prefsCard">
+  <h2 data-i18n="jobs.prefsTitle">What you're looking for</h2>
+  <p class="hint" data-i18n="jobs.prefsHint"></p>
+  <form id="prefs" novalidate>
+    <div class="two">
+      <div><label for="pRole" data-i18n="jobs.role">Job title</label>
+        <input id="pRole" maxlength="120" data-i18n-placeholder="jobs.rolePh"></div>
+      <div><label for="pKeywords" data-i18n="jobs.keywords">Key skills</label>
+        <input id="pKeywords" maxlength="300" data-i18n-placeholder="jobs.keywordsPh"></div>
+    </div>
+
+    <h3 class="sub3" data-i18n="f.where">Where</h3>
+    <label class="check"><input type="checkbox" id="fWorldwide"> <span data-i18n="f.worldwide">🌍 Worldwide (all countries)</span></label>
+    <label class="check"><input type="checkbox" id="fRemoteOnly"> <span data-i18n="f.remoteOnly">🏠 Remote jobs only</span></label>
+    <p class="note" id="fWhereSummary"></p>
+    <div id="fWhere">
+      <label data-i18n="f.continents">Continents</label>
+      <div class="chips" id="fContinents"></div>
+      <label for="fCountrySearch" data-i18n="f.countries">Countries (select one or more)</label>
+      <div class="tags" id="fSelected"></div>
+      <input id="fCountrySearch" type="search" autocomplete="off" data-i18n-placeholder="f.countrySearch">
+      <div class="countrylist" id="fCountryList"></div>
+    </div>
+    <label for="fCities" data-i18n="f.cities">Cities (optional, comma-separated)</label>
+    <input id="fCities" maxlength="200" data-i18n-placeholder="f.citiesPh">
+
+    <h3 class="sub3" data-i18n="f.job">Job</h3>
+    <div id="fModesRow"><label data-i18n="f.modes">Work mode</label><div class="chips" id="fModes"></div></div>
+    <label data-i18n="f.seniority">Level</label><div class="chips" id="fSeniority"></div>
+    <label data-i18n="f.employment">Employment</label><div class="chips" id="fEmployment"></div>
+    <label data-i18n="f.langs">Job language</label><div class="chips" id="fLangs"></div>
+    <label data-i18n="f.salary">Salary range</label>
+    <div class="three">
+      <input id="fSalMin" type="number" min="0" step="100" data-i18n-placeholder="f.salMin">
+      <input id="fSalMax" type="number" min="0" step="100" data-i18n-placeholder="f.salMax">
+      <select id="fCurrency" aria-label="Currency"></select>
+      <select id="fPeriod" aria-label="Period"></select>
+    </div>
+    <p class="note" data-i18n="f.emptyAll">Leave a group empty to accept everything.</p>
+    <button class="button" id="savePrefs" type="submit" data-i18n="jobs.save">Save</button>
+    <p class="msg" id="prefsMsg"></p>
+  </form>
+</section>
+
+<section class="card block" id="autoCard">
+  <div class="bar">
+    <h2 data-i18n="auto.title">Automatic applications</h2>
+    <span class="pill" id="aState"></span>
+  </div>
+  <p class="hint" data-i18n="auto.hint"></p>
+  <div class="worker" id="workerState"></div>
+  <label class="switch"><input type="checkbox" id="aOn"><span class="slider"></span><span data-i18n="auto.toggle">Apply automatically</span></label>
+  <div class="two">
+    <div>
+      <label for="aScore"><span data-i18n="auto.minScore">Minimum match</span>: <b id="aScoreVal">70%</b></label>
+      <input id="aScore" type="range" min="30" max="100" step="5" value="70">
+    </div>
+    <div>
+      <label data-i18n="auto.target">Target job title</label>
+      <div class="static" id="aRole">—</div>
+    </div>
+  </div>
+  <label for="aName" data-i18n="auto.name">Your name (e-mail signature)</label>
+  <input id="aName" maxlength="120" autocomplete="name">
+  <ul class="reqs" id="aReqs"></ul>
+  <div class="gmail">
+    <div><b>Gmail</b> <span id="gmailState"></span></div>
+    <button class="button sm" id="gmailBtn" type="button" data-act="start" data-i18n="gmail.connect">Connect Gmail</button>
+  </div>
+  <p class="msg" id="gmailMsg"></p>
+  <p class="note" data-i18n="auto.rules"></p>
+  <button class="button sm" id="saveAuto" type="button" data-i18n="jobs.save">Save</button>
+  <p class="msg" id="autoMsg"></p>
+</section>
+
+<section class="card block" id="jobsCard">
+  <div class="bar">
+    <h2 data-i18n="jobs.listTitle">Your jobs</h2>
+    <div class="bar-btns">
+      <button class="button sm ghost" id="addJobToggle" type="button" data-i18n="jobs.addToggle">+ Add a job</button>
+      <button class="button sm" id="findJobs" type="button" data-i18n="jobs.find">Find new jobs</button>
+    </div>
+  </div>
+  <form id="addJob" hidden novalidate>
+    <p class="hint" data-i18n="jobs.addHint"></p>
+    <p class="clip"><a class="button sm ghost" id="clipBtn" href="#" draggable="true" data-i18n="jobs.clip">Send to JobLevel</a> <span class="note" data-i18n="jobs.clipHint"></span></p>
+    <div class="two">
+      <div><label for="aTitle" data-i18n="jobs.aTitle">Job title</label><input id="aTitle" maxlength="200"></div>
+      <div><label for="aCompany" data-i18n="jobs.aCompany">Company</label><input id="aCompany" maxlength="200"></div>
+    </div>
+    <label for="aUrl" data-i18n="jobs.aUrl">Link to the job</label><input id="aUrl" maxlength="500" placeholder="https://">
+    <label for="aDesc" data-i18n="jobs.aDesc">Job description</label>
+    <textarea id="aDesc" rows="6" data-i18n-placeholder="jobs.aDescPh"></textarea>
+    <label for="aEmail" data-i18n="jobs.aEmail">Application e-mail</label><input id="aEmail" type="email" maxlength="200" autocomplete="off" placeholder="hr@company.com">
+    <p class="note" data-i18n="jobs.aEmailNote"></p>
+    <button class="button sm" type="submit" data-i18n="jobs.addBtn">Add job</button>
+  </form>
+  <p class="msg" id="jobsMsg"></p>
+  <p class="note" id="manualNote" hidden></p>
+  <div class="filters" id="filters"></div>
+  <div id="jobList"></div>
+  <p class="note source" data-i18n-html="jobs.source"></p>
+</section>
+
+<section class="card block" id="sourcesCard" hidden>
+  <div class="bar">
+    <h2 data-i18n="src.title">Job sources by country</h2>
+    <a class="button sm ghost" id="adminLink" href="admin.html" hidden data-i18n="src.adminLink">Admin panel</a>
+  </div>
+  <p class="hint" id="srcSummary"></p>
+  <label for="srcCountry" data-i18n="src.country">Country</label>
+  <select id="srcCountry"></select>
+  <div id="srcList"></div>
+</section>
+
+<section class="card block" id="historyCard">
+  <div class="bar">
+    <h2 data-i18n="h.title">Applications</h2>
+    <button class="button sm ghost" id="histRefresh" type="button" data-i18n="h.refresh">Refresh</button>
+  </div>
+  <p class="msg" id="histMsg"></p>
+  <div class="filters" id="histFilters"></div>
+  <div id="histBody"></div>
+</section>
+
+<section class="card block danger">
+  <h2 data-i18n="acc.deleteTitle">Delete account</h2>
+  <p class="hint" data-i18n="acc.deleteText"></p>
+  <button class="button sm dangerbtn" id="deleteAccount" type="button" data-i18n="acc.deleteBtn">Delete my account</button>
+  <a class="note" href="privacy.html" style="margin-left:12px;text-decoration:underline">Privacy Policy</a>
+  <p class="msg" id="deleteMsg"></p>
+</section>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-jobs.js"></script>
+<script src="i18n-auto.js"></script>
+<script src="i18n-sources.js"></script>
+<script src="countries.js"></script>
+<script src="auth.js"></script>
+<script src="profile.js"></script>
+<script src="jobs.js"></script>
+<script src="history.js"></script>
+<script src="sources.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const t = I18N.t;
+let state = null;   // { user, profile, profileError } — dil deyisende yeniden gostermek ucun
+
+const fmt = d => I18N.formatDate(d);
+
+function render() {
+  if (!state) return;
+  const { user, profile, profileError } = state;
+  $('navEmail').textContent = user.email;
+  $('email').textContent = user.email;
+  $('since').textContent = fmt(user.created_at);
+  $('confirmed').textContent = user.email_confirmed_at ? t('yes') : t('no');
+  const status = (profile && profile.subscription_status) || 'none';
+  $('status').textContent = t('st.' + status);
+  $('status').className = 'pill ' + status;
+  $('plan').textContent = profile && profile.plan ? profile.plan[0].toUpperCase() + profile.plan.slice(1) : '—';
+  $('trial').textContent = fmt(profile && profile.trial_ends_at);
+  $('cta').hidden = status === 'active' || status === 'trialing';
+  $('error').textContent = profileError ? t('dash.profileErr', { err: BL.friendlyError(profileError) }) : '';
+}
+
+async function load() {
+  if (!BL.ready) { $('loading').hidden = true; $('error').textContent = BL.notReadyMessage(); return; }
+
+  const { data: { session } } = await BL.client.auth.getSession();
+  if (!session) { location.replace('joblevel.html'); return; }
+  const user = session.user;
+
+  const { data: profile, error } = await BL.client
+    .from('profiles').select('subscription_status, plan, trial_ends_at').eq('id', user.id).maybeSingle();
+  state = { user, profile, profileError: error };
+  render();
+
+  $('logout').hidden = false;
+  $('loading').hidden = true;
+  $('app').hidden = false;
+  await Promise.all([Profile.init(user), JobsUI.init(user), HistoryUI.init(), SourcesUI.init().catch(() => {})]);
+}
+
+document.addEventListener('langchange', () => {
+  if (state) render();
+  else if (!BL.ready) $('error').textContent = BL.notReadyMessage();
+});
+// Hesabı silmək: CV faylları, Gmail token-i və bütün məlumatlar (delete-account funksiyası)
+$('deleteAccount').addEventListener('click', async () => {
+  const word = prompt(t('acc.deleteConfirm'));
+  if (word === null) return;
+  if (word.trim().toUpperCase() !== 'DELETE') { $('deleteMsg').className = 'msg error'; $('deleteMsg').textContent = t('acc.deleteWord'); return; }
+  $('deleteAccount').disabled = true;
+  const { error } = await BL.client.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+  if (error) {
+    $('deleteAccount').disabled = false;
+    $('deleteMsg').className = 'msg error'; $('deleteMsg').textContent = t('acc.deleteFail');
+    return;
+  }
+  await BL.client.auth.signOut().catch(() => {});
+  location.replace('joblevel.html');
+});
+$('logout').addEventListener('click', async () => {
+  await BL.client.auth.signOut();
+  location.replace('joblevel.html');
+});
+if (BL.ready) {
+  BL.client.auth.onAuthStateChange(event => {
+    if (event === 'SIGNED_OUT') location.replace('joblevel.html');
+  });
+}
+load().catch(err => { $('loading').hidden = true; $('error').textContent = BL.friendlyError(err); });
+</script>
+</body></html>
