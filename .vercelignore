@@ -1,0 +1,7 @@
+# Saytda lazım olmayan fayllar
+/supabase
+/automation-worker
+/tests
+*.md
+*.cmd
+*.ps1
